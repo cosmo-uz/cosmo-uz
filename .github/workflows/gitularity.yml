@@ -1,0 +1,19 @@
+name: gitularity
+on:
+  schedule: [{ cron: "0 4 * * *" }] # every day
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: cosmo-uz/gitularity@v1
+        # with: { disk: quasar }
+      - name: Publish to the "gitularity" branch
+        working-directory: dist
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          git init -q -b gitularity
+          git add .
+          git -c user.name=gitularity -c user.email=actions@users.noreply.github.com commit -qm "Feed the black hole"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" gitularity
